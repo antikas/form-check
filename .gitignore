@@ -1,0 +1,17 @@
+# model weights (downloaded on first run, ~30 MB)
+formcheck/models/
+*.task
+
+# analysis outputs
+out/
+**/out/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.uv/
+
+# os
+.DS_Store
+Thumbs.db

@@ -1,0 +1,25 @@
+[project]
+name = "form-check"
+version = "0.1.0"
+description = "Single-camera lifting form analysis: deterministic pose-geometry measurement + a coached read, from an ordinary phone video."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { file = "LICENSE" }
+authors = [{ name = "Georgios Antikatzidis" }]
+keywords = ["pose-estimation", "mediapipe", "blazepose", "form-check", "strength-training", "deterministic"]
+dependencies = [
+    "mediapipe==0.10.35",
+    "opencv-python",
+    "numpy",
+    "scipy",
+    "matplotlib",
+]
+
+[project.urls]
+Homepage = "https://github.com/antikas/form-check"
+Repository = "https://github.com/antikas/form-check"
+
+# Note: formcheck/analyze_lift.py also carries PEP 723 inline script metadata, so
+#   uv run formcheck/analyze_lift.py <video> --lift back-squat
+# works with zero setup (uv resolves the deps itself). This pyproject mirrors those
+# deps for `pip install .` / `uv sync` workflows.

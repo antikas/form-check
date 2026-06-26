@@ -1,0 +1,205 @@
+{
+  "generic": {
+    "name": "Lift (generic)",
+    "aliases": [],
+    "view": "side",
+    "rep_signal": "trunk",
+    "rep_bottom": "max",
+    "reliable": ["trunk_angle", "hip_angle", "knee_angle", "tempo", "rep_count", "rom", "depth_consistency"],
+    "not_from_view": ["thoracic/lumbar curvature (no mid-spine landmark)", "knee valgus (needs front view)", "left-right symmetry (needs front view)"],
+    "expect": {},
+    "cues": {},
+    "notes": "Generic side-on analysis. Pick a specific lift for tailored cues."
+  },
+  "rdl": {
+    "name": "Romanian Deadlift",
+    "aliases": ["romanian deadlift", "rdl", "stiff leg deadlift", "stiff-leg deadlift", "dumbbell rdl", "db rdl"],
+    "view": "side",
+    "rep_signal": "trunk",
+    "rep_bottom": "max",
+    "reliable": ["trunk_angle", "hip_angle", "knee_angle", "tempo", "rep_count", "rom", "depth_consistency", "hip-vs-trunk (rounding proxy)"],
+    "not_from_view": ["thoracic/lumbar curvature directly (no mid-spine landmark) - infer via hip-vs-trunk", "knee valgus (needs front view)", "left-right symmetry (needs front view)"],
+    "expect": { "knee_deg": [135, 175], "bottom_trunk_deg": [45, 80] },
+    "cues": {
+      "knee_too_bent": "Knees are bending a lot for an RDL (knee angle low) - it is drifting toward a squat. Push the hips back and keep the shins vertical.",
+      "knee_too_straight": "Knees are near-locked - true stiff-leg. Fine if intended, but a soft knee spares the hamstring tendon.",
+      "depth_from_spine": "The hinge got deeper across the set WITHOUT a matching increase in hip flexion - the extra range may be coming from the spine. Cap the depth where the hip stops moving.",
+      "depth_from_hip": "The hinge got deeper across the set and hip flexion increased to match - the extra range is hip-driven (hamstring ROM opening up). Healthy, provided the spine stays neutral.",
+      "good": "Hip-driven hinge, shins vertical, controlled tempo."
+    },
+    "notes": "Hinge pattern. Depth should come from hip flexion, not lumbar flexion. The hip-vs-trunk trend is the best single-camera proxy for whether deeper = hip or spine."
+  },
+  "single-leg-deadlift": {
+    "name": "Single-Leg Deadlift",
+    "aliases": ["single leg deadlift", "sldl", "single-leg rdl", "b-stance deadlift"],
+    "view": "side",
+    "rep_signal": "trunk",
+    "rep_bottom": "max",
+    "reliable": ["trunk_angle", "hip_angle (standing leg)", "tempo", "rep_count", "rom"],
+    "not_from_view": ["hip level / pelvis drop (needs the WHOLE body in frame, ideally front view)", "rear-leg-to-torso line if legs are cropped", "thoracic curvature", "balance/wobble quantification"],
+    "expect": { "bottom_trunk_deg": [45, 85] },
+    "cues": {
+      "crop_warning": "If the lower body is cropped, the make-or-break single-leg-DL faults (hip drop, standing-knee tracking, rear-leg line) are NOT visible. Reshoot with the whole body in frame.",
+      "good": "Controlled single-leg hinge, dumbbell tracking close."
+    },
+    "notes": "The key faults (level hips, standing-knee track, straight rear-leg-to-torso line) need the whole body in frame and ideally a front view."
+  },
+  "goblet-squat": {
+    "name": "Goblet Squat",
+    "aliases": ["goblet squat", "goblet", "db squat", "kettlebell squat"],
+    "view": "side",
+    "rep_signal": "knee",
+    "rep_bottom": "min",
+    "reliable": ["knee_angle (depth)", "trunk_angle (upright-ness)", "tempo", "rep_count", "depth_consistency"],
+    "not_from_view": ["knee valgus / knee cave (THE main squat fault - needs a front view)", "left-right symmetry / even stance (needs front view)", "foot/heel lift"],
+    "expect": { "bottom_knee_deg": [70, 110], "bottom_trunk_deg": [10, 45] },
+    "cues": {
+      "shallow": "Depth is short of parallel (knee angle stayed high). Fine if intentional/rehab-driven; otherwise aim for thighs near parallel.",
+      "deep": "Depth is past parallel (knees well bent at the bottom). Good range if the knees and lower back are comfortable there and the heels stay down; only shorten it if depth is a rehab limit.",
+      "trunk_pitch": "Torso pitched well forward for a goblet squat - the weight should let you stay more upright. Check ankle mobility / heel position.",
+      "need_front": "From the side I cannot see knee cave - the main squat fault. Add a front-on clip to check it.",
+      "good": "Upright torso, good depth, controlled."
+    },
+    "notes": "Front-racked squat; torso should stay upright. Valgus and symmetry are out-of-plane from the side and need a front view."
+  },
+  "back-squat": {
+    "name": "Back Squat",
+    "aliases": ["back squat", "squat", "barbell squat", "high bar", "low bar"],
+    "view": "side",
+    "rep_signal": "knee",
+    "rep_bottom": "min",
+    "reliable": ["knee_angle (depth)", "trunk_angle", "hip_angle", "tempo", "rep_count", "depth_consistency"],
+    "not_from_view": ["knee valgus (needs front view)", "left-right symmetry / bar tilt (needs front/rear view)"],
+    "expect": { "bottom_knee_deg": [60, 110], "bottom_trunk_deg": [20, 55] },
+    "cues": {
+      "shallow": "Not reaching parallel (knee angle stayed high) - check if depth is intentional.",
+      "deep": "Depth is past parallel (deep knee bend at the bottom). Fine if the knees and back are comfortable and the heels stay down; ease off only if it's a mobility/rehab limit.",
+      "good": "Consistent depth, controlled tempo."
+    },
+    "notes": "Side view gives depth, trunk and tempo reliably; valgus needs a front view."
+  },
+  "back-squat-front": {
+    "name": "Back Squat (front view)",
+    "aliases": ["squat front view", "back squat front view", "squat front-on", "front view squat", "squat - front", "squat front", "back squat front"],
+    "view": "front",
+    "rep_signal": "hip_y_center",
+    "rep_bottom": "max",
+    "reliable": ["knee tracking / valgus (front)", "left-right symmetry (shoulder + pelvis tilt)", "lateral weight shift", "rep_count", "tempo"],
+    "not_from_view": ["depth (foreshortened front-on - read it off the side clip)", "trunk lean / forward pitch (side view)", "sagittal bar path (side view)"],
+    "cues": {
+      "valgus": "Knees are caving inward (valgus). Cue 'knees out / spread the floor', and check ankle and hip mobility plus glute-med strength.",
+      "limited": "Front view is for knee tracking and left-right symmetry; pair it with a side clip for depth and trunk angle."
+    },
+    "notes": "Front-on clip: knees-vs-feet width and left/right symmetry are the reliable axes. Depth and trunk lean are foreshortened from the front - the side view owns those."
+  },
+  "deadlift": {
+    "name": "Conventional Deadlift",
+    "aliases": ["deadlift", "conventional deadlift", "barbell deadlift"],
+    "view": "side",
+    "rep_signal": "trunk",
+    "rep_bottom": "max",
+    "reliable": ["trunk_angle", "hip_angle", "knee_angle", "tempo", "rep_count", "lockout"],
+    "not_from_view": ["thoracic/lumbar curvature directly", "bar drift toward/away (needs the bar marked)", "left-right symmetry"],
+    "expect": { "bottom_trunk_deg": [45, 80] },
+    "cues": {
+      "hips_shoot": "If trunk angle increases sharply at the start of the pull while the bar is still low, the hips are shooting up first (stiff-legging it). Drive legs and chest together.",
+      "good": "Hips and chest rise together, controlled lockout."
+    },
+    "notes": "Watch for hips-shoot-up (trunk angle spiking early in the concentric)."
+  },
+  "ohp": {
+    "name": "Overhead Press",
+    "aliases": ["overhead press", "ohp", "shoulder press", "military press", "strict press"],
+    "view": "side",
+    "rep_signal": "bar_y",
+    "rep_bottom": "max",
+    "press": true,
+    "reliable": ["bar path (wrist proxy, sagittal)", "vertical ROM", "lockout (elbow at top)", "layback at lockout (trunk)", "tempo", "rep_count"],
+    "not_from_view": ["lateral bar tilt / left-right pressing symmetry (needs a front view)", "exact bar position (the wrist is a close proxy, not the bar itself)"],
+    "expect": { "top_elbow_deg": [160, 185], "bottom_trunk_deg": [0, 20] },
+    "cues": {
+      "layback": "Excessive trunk lean-back at the top - given the shoulder/elbow rehab, keep ribs down and glutes tight rather than arching to finish the press.",
+      "short_lockout": "Not every rep reached full lockout (elbow stayed bent at the top).",
+      "bar_drift": "Bar drifting forward of vertical - press it back over the mid-foot, not out in front.",
+      "good": "Full lockout, minimal layback, near-vertical bar path, controlled."
+    },
+    "notes": "Reps counted off bar height (wrist), which holds up where elbow angle dies on an oblique view. Relevant to the active shoulder/elbow tendinopathy rehab - watch layback and full but not forced lockout."
+  },
+  "bench-press": {
+    "name": "Bench Press",
+    "aliases": ["bench press", "bench", "barbell bench", "db bench", "dumbbell press"],
+    "view": "side",
+    "rep_signal": "bar_y",
+    "rep_bottom": "max",
+    "press": true,
+    "reliable": ["bar path (wrist proxy, sagittal J-curve)", "vertical ROM", "lockout (elbow at top)", "tempo", "rep_count"],
+    "not_from_view": ["left-right symmetry / bar tilt (needs an overhead/front view)", "elbow flare (needs an overhead view)", "scapular position", "exact bar position (the wrist is a proxy)"],
+    "expect": { "top_elbow_deg": [160, 185] },
+    "cues": {
+      "short_lockout": "Not every rep reached full lockout at the top.",
+      "bar_drift": "Bar path wandering - a bench bar should travel a consistent slight J from low-chest up and back over the shoulders.",
+      "good": "Full ROM, consistent bar path, controlled tempo.",
+      "limited": "Needs a genuine side-on clip at bench height; a floor or overhead angle gives flare and symmetry but not a clean sagittal bar path."
+    },
+    "notes": "Reps counted off bar height (wrist). Needs a true side-on clip at bench height; flare and symmetry still need an overhead/front view."
+  },
+  "bent-over-row": {
+    "name": "Bent-Over Barbell Row",
+    "aliases": ["bent over row", "bent-over row", "barbell row", "bb row", "pendlay row", "bent over barbell row", "bent row"],
+    "view": "side",
+    "rep_signal": "bar_y",
+    "rep_bottom": "max",
+    "watch_angle": "trunk",
+    "reliable": ["rep_count", "ROM (bar travel to the torso)", "tempo", "torso/hinge stability (the trunk angle held across the set)"],
+    "not_from_view": ["lat-vs-arm bias / scapular retraction (no scapula landmark)", "left-right symmetry (needs front/rear)", "exact bar path (foreshortened from a pure side view)", "spine curvature (no mid-spine landmark)"],
+    "cues": {
+      "torso_heave": "You're heaving the weight up with the back/hips instead of rowing it - lock the hinge and let the arms do the work.",
+      "good": "Torso held steady, full bar travel to the torso, controlled."
+    },
+    "notes": "Hinge-hold pull. The signature check is torso STABILITY - the trunk angle should stay put across the set; a rising trunk = momentum. Bar path is foreshortened from a pure side view."
+  },
+  "lat-pulldown": {
+    "name": "Lat Pulldown",
+    "aliases": ["lat pulldown", "pulldown", "lat pull down", "wide grip pulldown", "lat pull-down"],
+    "view": "front",
+    "rep_signal": "bar_y",
+    "rep_bottom": "max",
+    "watch_angle": "trunk",
+    "reliable": ["rep_count", "ROM (bar to chest)", "tempo", "torso lean (front-view, approximate)"],
+    "not_from_view": ["scapular depression/retraction (no scapula landmark)", "left-right symmetry quantified precisely (qualitative from the front)"],
+    "cues": {
+      "good": "Full ROM to the upper chest, controlled, minimal torso swing.",
+      "limited": "Front-on gives reps, ROM and a qualitative symmetry read; the slight torso lean is foreshortened."
+    },
+    "notes": "Front-on. Good for ROM, tempo and a symmetry read; the sagittal lean is foreshortened."
+  },
+  "dumbbell-curl": {
+    "name": "Dumbbell Curl",
+    "aliases": ["dumbbell curl", "db curl", "bicep curl", "biceps curl", "dumbbell bicep curl", "curl"],
+    "view": "side",
+    "rep_signal": "wrist_y",
+    "rep_bottom": "max",
+    "watch_angle": "elbow",
+    "reliable": ["rep_count", "ROM", "tempo"],
+    "not_from_view": ["torso/hip swing (body english) - needs the whole torso + hips in frame", "elbow drift forward - needs the elbow + torso in frame"],
+    "cues": {
+      "good": "Full ROM, controlled tempo.",
+      "limited": "A shoulder-up crop gives ROM and tempo but NOT the main curl cheat (torso/hip swing) or elbow drift - frame the whole torso + hips for those."
+    },
+    "notes": "Single-arm curl tracked off the working wrist. The cropped upper-body view gives ROM + tempo only; the swing / elbow-drift cheats need the torso + hips in frame."
+  },
+  "seated-row": {
+    "name": "Seated Row",
+    "aliases": ["seated row", "cable row", "machine row", "seated cable row", "leverage row", "t-bar row", "chest supported row", "tbar row"],
+    "view": "side",
+    "rep_signal": "wrist_x",
+    "rep_bottom": "min",
+    "watch_angle": "trunk",
+    "reliable": ["rep_count (if the arm tracks)", "tempo"],
+    "not_from_view": ["most of it - the machine occludes the body and the angle is low (partial pose)", "ROM precisely", "torso rock (needs the whole torso in frame)"],
+    "cues": {
+      "limited": "Low angle + the machine occluding your body makes this the weakest of the set - reps and tempo at best. A higher, clear side-on angle would fix it."
+    },
+    "notes": "Horizontal pull tracked off the working wrist's horizontal travel. Machine occlusion + low angle make it low-yield; treat any numbers as indicative."
+  }
+}
