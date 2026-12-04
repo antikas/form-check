@@ -65,8 +65,9 @@ Most new lifts need no code at all, just a new entry in [`formcheck/lifts.json`]
 - Python 3.12
 - [`ffmpeg`](https://ffmpeg.org/) on your PATH (used for trimming and frame extraction)
 - [`uv`](https://docs.astral.sh/uv/) recommended (it resolves the Python dependencies for you; `analyze_lift.py` carries inline dependency metadata so `uv run` needs no separate install step)
+- On Linux, MediaPipe also needs the system GLES library. On Ubuntu/Debian, install `libgles2` with your system package manager; it is not a Python dependency managed by `uv`.
 
-The first run downloads the BlazePose pose model (~30 MB, Apache-2.0) from Google's MediaPipe storage into `formcheck/models/` (gitignored). Behind a corporate TLS-intercepting proxy that download may fail: set `FORMCHECK_INSECURE_TLS=1` for the model fetch, and use `uv run --native-tls` if `uv` cannot resolve the Python packages through the proxy either.
+The first run downloads the pinned BlazePose pose model (~30 MB, Apache-2.0) from Google's MediaPipe storage into `formcheck/models/` (gitignored). The download requires normal HTTPS certificate verification and verifies the model bytes before loading them. If a corporate proxy causes a certificate error, install its trusted CA in the operating system trust store; do not disable certificate checks.
 
 ## Example
 
