@@ -26,10 +26,8 @@ Usage:
   uv run analyze_lift.py <video> --lift back-squat [--scale 0.5]
          [--history history.md] [--archive-dir clips/] [--out-dir DIR]
 
-(Behind a TLS-intercepting proxy the one-time model download may need
- FORMCHECK_INSECURE_TLS=1 in the environment - see the README.)
 """
-import argparse, csv, json, math, os, subprocess, sys, datetime
+import argparse, csv, hashlib, json, math, os, subprocess, sys, tempfile, datetime
 import numpy as np
 import cv2
 import mediapipe as mp
@@ -42,7 +40,9 @@ import report  # local module
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(HERE, "models", "pose_landmarker_heavy.task")
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
-             "pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task")
+             "pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task")
+MODEL_SHA256 = "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b"
+MODEL_BYTES = 30_664_242
 
 # BlazePose 33-landmark indices
 NOSE, L_EAR, R_EAR = 0, 7, 8
@@ -60,18 +60,51 @@ CONNECTIONS = [(11, 12), (11, 23), (12, 24), (23, 24), (11, 13), (13, 15), (12, 
 KEY_JOINTS = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 31, 32]
 
 
+def _is_pinned_model(model_path):
+    try:
+        if os.path.getsize(model_path) != MODEL_BYTES:
+            return False
+        digest = hashlib.sha256()
+        with open(model_path, "rb") as model_file:
+            for block in iter(lambda: model_file.read(1024 * 1024), b""):
+                digest.update(block)
+    except OSError:
+        return False
+    return digest.hexdigest() == MODEL_SHA256
+
+
 def ensure_model():
-    if os.path.exists(MODEL_PATH) and os.path.getsize(MODEL_PATH) > 1_000_000:
+    if _is_pinned_model(MODEL_PATH):
         return
-    os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
-    print("downloading BlazePose model (one-time, ~30 MB)...", flush=True)
-    cmd = ["curl", "-L", "-S", "-f", "-o", MODEL_PATH, MODEL_URL]
-    if os.environ.get("FORMCHECK_INSECURE_TLS"):
-        # opt-in: only for machines behind a TLS-intercepting proxy (corporate / some AV). See README.
-        cmd.insert(1, "--ssl-no-revoke")
-    r = subprocess.run(cmd)
-    if r.returncode != 0 or not os.path.exists(MODEL_PATH):
+
+    temporary_path = None
+    try:
+        model_dir = os.path.dirname(os.path.abspath(MODEL_PATH))
+        os.makedirs(model_dir, exist_ok=True)
+        descriptor, temporary_path = tempfile.mkstemp(
+            prefix=f".{os.path.basename(MODEL_PATH)}.", suffix=".tmp", dir=model_dir)
+        os.close(descriptor)
+        print("downloading BlazePose model (one-time, ~30 MB)...", flush=True)
+        command = [
+            "curl", "-q", "--fail", "--location", "--proto", "=https", "--proto-redir", "=https",
+            "--connect-timeout", "15", "--max-time", "120", "--output", temporary_path, MODEL_URL,
+        ]
+        environment = os.environ.copy()
+        environment.pop("SSLKEYLOGFILE", None)
+        result = subprocess.run(command, env=environment)
+        if result.returncode != 0 or not _is_pinned_model(temporary_path):
+            sys.exit("model download failed - fetch it manually from the URL above (see README).")
+        os.replace(temporary_path, MODEL_PATH)
+        if not _is_pinned_model(MODEL_PATH):
+            sys.exit("model download failed - fetch it manually from the URL above (see README).")
+    except OSError:
         sys.exit("model download failed - fetch it manually from the URL above (see README).")
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except OSError:
+                pass
 
 
 ROT_CODES = {0: None, 90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
